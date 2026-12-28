@@ -3,28 +3,33 @@ import { Header } from "../../components/Header";
 import background from "../../assets/background.png";
 import ItemList from "../../components/ItemList";
 import "./styles.css";
+
 function App() {
   const [user, setUser] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
   const [repos, setRepos] = useState(null);
 
   const handleGetData = async () => {
-    const userData = await fetch(`https://api.github.com/users/${user}`);
+    const trimmedUser = user.trim();
+    if (!trimmedUser) return;
+
+    const userData = await fetch(
+      `https://api.github.com/users/${encodeURIComponent(trimmedUser)}`,
+    );
     const newUser = await userData.json();
 
-    if (newUser.name) {
+    if (newUser.name || newUser.login) {
       const { avatar_url, name, bio, login } = newUser;
-      setCurrentUser({ avatar_url, name, bio, login });
+      setCurrentUser({ avatar_url, name: name || login, bio, login });
 
       const reposData = await fetch(
-        `https://api.github.com/users/${user}/repos`,
+        `https://api.github.com/users/${encodeURIComponent(trimmedUser)}/repos`,
       );
       const newRepos = await reposData.json();
-      setRepos(newRepos);
-
-      if (newRepos.length) {
-        setRepos(newRepos);
-      }
+      setRepos(Array.isArray(newRepos) ? newRepos : null);
+    } else {
+      setCurrentUser(null);
+      setRepos(null);
     }
   };
 
@@ -43,28 +48,32 @@ function App() {
             />
             <button onClick={handleGetData}>Buscar</button>
           </div>
-          {currentUser.name ? (
+          {currentUser?.name ? (
             <>
               <div className="perfil">
                 <img
                   src={currentUser.avatar_url}
                   className="profile"
                   alt="profile pic"
-                ></img>
+                />
                 <div>
-                  <h3>{currentUser.name}</h3>
+                  <h3>{currentUser?.name}</h3>
                   <span>@{currentUser.login}</span>
                   <p>{currentUser.bio}</p>
                 </div>
               </div>
-              <hr></hr>
+              <hr />
             </>
           ) : null}
           {repos?.length ? (
             <div>
               <h4 className="repositorios">Repositórios</h4>
               {repos.map((repo) => (
-                <ItemList title={repo.name} description={repo.description} />
+                <ItemList
+                  key={repo.id}
+                  title={repo.name}
+                  description={repo.description}
+                />
               ))}
             </div>
           ) : null}
