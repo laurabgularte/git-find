@@ -1,6 +1,6 @@
 # Git Find
 
-Aplicação web em React e Vite para consulta e listagem de dados relacionados ao GitHub (projeto feito para uma formação da DIO)
+Aplicação web em React e Vite para consulta e listagem de dados relacionados ao GitHub (projeto feito para a formação React Developer da DIO)
 
 ## Estrutura do projeto
 
